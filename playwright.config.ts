@@ -1,21 +1,27 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const prodUrl = process.env.PLAYWRIGHT_BASE_URL;
+
 export default defineConfig({
   testDir: './tests/e2e',
-  timeout: 30_000,
+  timeout: 45_000,
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: prodUrl || 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
     launchOptions: {
       args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'],
     },
   },
-  webServer: {
-    command: 'npm run preview -- --port 4173 --host 127.0.0.1',
-    port: 4173,
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  ...(prodUrl
+    ? {}
+    : {
+        webServer: {
+          command: 'npm run preview -- --port 4173 --host 127.0.0.1',
+          port: 4173,
+          reuseExistingServer: true,
+          timeout: 60_000,
+        },
+      }),
   projects: [
     {
       name: 'chromium-desktop',
